@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Arduino Upload",
+      "type": "arduino",
+      "request": "launch",
+      "program": "${workspaceFolder}/arduino/eeg_read.ino",
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb"
+    }
+  ]
+}

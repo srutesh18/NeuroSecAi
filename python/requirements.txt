@@ -1,0 +1,10 @@
+# NeuroSec AI - Python Dependencies
+# Install with: pip install -r requirements.txt
+
+pyserial==3.5          # Serial port communication with Arduino
+numpy==1.24.3          # Numerical computing
+matplotlib==3.7.1      # Data visualization
+scipy==1.10.1          # Scientific computing & signal processing
+pandas==2.0.2          # Data analysis
+streamlit==1.32.0      # Web application framework
+plotly==5.17.0         # Interactive graphs & visualizations

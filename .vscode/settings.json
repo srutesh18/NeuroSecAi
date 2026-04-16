@@ -1,0 +1,28 @@
+{
+  "arduino.defaultBaudRate": 9600,
+  "arduino.logLevel": "notice",
+  "arduino.enableUSBDetection": true,
+  "arduino.disableTestPlantUml": false,
+  "arduino.skipHeaderProvider": false,
+  "arduino.additionalUrls": [],
+  "arduino.defaultBoardConfig": "",
+  "arduino.ignoreBoards": [],
+  "arduino.skipWelcomePage": false,
+  
+  "[cpp]": {
+    "editor.defaultFormatter": "xaver.clang-format"
+  },
+  
+  "files.exclude": {
+    "**/.DS_Store": true,
+    "**/Thumbs.db": true
+  },
+  
+  "files.associations": {
+    "*.ino": "cpp"
+  },
+  
+  "python.linting.enabled": true,
+"python.linting.pylintEnabled": true,
+"C_Cpp.errorSquiggles": "disabled"
+}
