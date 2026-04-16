@@ -304,9 +304,6 @@ if 'signal_quality' not in st.session_state:
 if 'lead_off' not in st.session_state:
     st.session_state.lead_off = 0
 
-if 'bpm' not in st.session_state:
-    st.session_state.bpm = 0
-
 if 'min_value' not in st.session_state:
     st.session_state.min_value = 0
 
@@ -410,12 +407,6 @@ def generate_signal(manual_value=None):
     # Simulate lead-off detection (rarely disconnected, 5% chance)
     lead_off = 1 if np.random.random() < 0.05 else 0
     
-    # Estimate BPM based on signal (realistic range 60-100 when signal > 600)
-    if raw_value > 600 and not lead_off:
-        bpm = max(60, min(100, 60 + (raw_value - 600) / 10.0 + np.random.randint(-5, 5)))
-    else:
-        bpm = 0
-    
     # Calculate min/max/avg from history (simplified)
     if st.session_state.signal_history:
         values = list(st.session_state.signal_history)
@@ -430,10 +421,9 @@ def generate_signal(manual_value=None):
     return {
         'timestamp_ms': int(datetime.now().timestamp() * 1000),
         'raw_value': raw_value,
-        'voltage': raw_value * 0.1,  # Convert to voltage
+        'voltage': raw_value * (3.3 / 1023.0),  # Convert to 3.3V reference
         'signal_quality': signal_quality,
         'lead_off': lead_off,
-        'bpm': bpm,
         'min_value': min_value,
         'avg_value': avg_value,
         'max_value': max_value
@@ -731,7 +721,6 @@ elif st.session_state.app_mode == "authentication":
                 signal_value = signal_data['raw_value']
                 st.session_state.signal_quality = signal_data.get('signal_quality', 1)
                 st.session_state.lead_off = signal_data.get('lead_off', 0)
-                st.session_state.bpm = signal_data.get('bpm', 0)
                 st.session_state.min_value = signal_data.get('min_value', 0)
                 st.session_state.avg_value = signal_data.get('avg_value', signal_value)
                 st.session_state.max_value = signal_data.get('max_value', 1023)
@@ -879,7 +868,6 @@ elif st.session_state.app_mode == "monitoring":
     new_signal = signal_data['raw_value']
     st.session_state.signal_quality = signal_data.get('signal_quality', 1)
     st.session_state.lead_off = signal_data.get('lead_off', 0)
-    st.session_state.bpm = signal_data.get('bpm', 0)
     st.session_state.min_value = signal_data.get('min_value', 0)
     st.session_state.avg_value = signal_data.get('avg_value', new_signal)
     st.session_state.max_value = signal_data.get('max_value', 1023)
@@ -967,13 +955,14 @@ elif st.session_state.app_mode == "monitoring":
         """, unsafe_allow_html=True)
     
     with q3:
-        current_bpm = st.session_state.get('bpm', 0)
-        bpm_color = "#00ff88" if 60 <= current_bpm <= 100 else "#ffc800" if current_bpm > 100 else "#e0e0e0"
+        signal_strength = st.session_state.get('max_value', 512)
+        strength_bars = "█" * (signal_strength // 150) if signal_strength > 0 else "░"
+        strength_color = "#00ff88" if signal_strength > 600 else "#ffc800" if signal_strength > 400 else "#6666ff"
         st.markdown(f"""
         <div class="neon-box-info" style="text-align: center;">
-            <b>Heart Rate</b><br>
-            <span style="font-size: 1.6rem; color: {bpm_color};">{"💗" if current_bpm > 0 else "—"}</span><br>
-            <span style="font-size: 1rem; color: #00ccff;">{int(current_bpm)} BPM</span>
+            <b>Signal Strength</b><br>
+            <span style="font-size: 1.4rem; color: {strength_color};">{strength_bars}</span><br>
+            <span style="font-size: 0.9rem; color: #00ccff;">{signal_strength} ADC</span>
         </div>
         """, unsafe_allow_html=True)
     

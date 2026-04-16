@@ -60,10 +60,10 @@ class ArduinoReader:
     
     def read_data(self) -> Optional[Dict]:
         """
-        Read signal data from Arduino
+        Read signal data from Arduino (EEG format with signal metrics - no BPM)
         
         Returns:
-            dict: {timestamp_ms, raw_value, voltage} or None
+            dict: {timestamp_ms, raw_value, voltage, signal_quality, lead_off, min_val, avg_val, max_val} or None
         """
         if not self.is_connected or not self.ser or not self.ser.in_waiting:
             return None
@@ -72,19 +72,44 @@ class ArduinoReader:
             line = self.ser.readline().decode('utf-8').strip()
             
             # Skip header lines
-            if not line or line.startswith('===') or line.startswith('---'):
+            if not line or line.startswith('===') or line.startswith('---') or line.startswith('Features'):
                 return None
             
-            # Parse CSV data
+            # Skip calibration/status messages
+            if '---' in line or 'Calibrating' in line or 'Baseline' in line or 'Format' in line:
+                return None
+            
+            # Parse CSV data (8 fields: timestamp, signal, voltage, quality, leadoff, min, avg, max)
             parts = line.split(',')
-            if len(parts) == 3:
-                return {
+            
+            # Handle 8-field EEG format
+            if len(parts) >= 8:
+                data = {
                     'timestamp_ms': int(parts[0]),
                     'raw_value': int(parts[1]),
-                    'voltage': float(parts[2])
+                    'voltage': float(parts[2]),
+                    'signal_quality': int(parts[3]),  # 0 = bad, 1 = good
+                    'lead_off': int(parts[4]),        # 0 = good, 1 = bad
+                    'min_value': int(parts[5]),       # Minimum signal value
+                    'avg_value': int(parts[6]),       # Average signal value
+                    'max_value': int(parts[7])        # Maximum signal value
                 }
+                return data
+            # Handle older 3-field format (backward compatibility)
+            elif len(parts) >= 3:
+                data = {
+                    'timestamp_ms': int(parts[0]),
+                    'raw_value': int(parts[1]),
+                    'voltage': float(parts[2]),
+                    'signal_quality': 1,
+                    'lead_off': 0,
+                    'min_value': 0,
+                    'avg_value': int(parts[1]),
+                    'max_value': 1023
+                }
+                return data
         
-        except (ValueError, UnicodeDecodeError, AttributeError):
+        except (ValueError, UnicodeDecodeError, AttributeError, IndexError):
             pass
         
         return None
@@ -112,38 +137,56 @@ class SignalSimulator:
     
     def generate_signal(self, manual_value: Optional[int] = None) -> Dict:
         """
-        Generate synthetic signal
+        Generate synthetic EEG signal with metrics (8-field format, no BPM)
         
         Args:
             manual_value (int): If provided, use this value (for slider)
         
         Returns:
-            dict: {timestamp_ms, raw_value, voltage}
+            dict: {timestamp_ms, raw_value, voltage, signal_quality, lead_off, min_val, avg_val, max_val}
         """
         if manual_value is not None:
-            # Use slider value directly
-            raw_value = int(np.clip(manual_value, 0, 1023))
+            # Use slider value with variation
+            variation = np.random.randint(-50, 51)
+            raw_value = int(np.clip(manual_value + variation, 0, 1023))
         else:
-            # Generate synthetic signal (combinations of sine waves)
+            # Generate synthetic signal (combinations of sine waves - EEG frequencies)
             t = self.time_index / 100.0  # Time in seconds
             
             # Simulate multiple frequency components
-            theta = 100 * np.sin(2 * np.pi * 6 * t)      # 6 Hz
-            alpha = 150 * np.sin(2 * np.pi * 10 * t)     # 10 Hz
-            beta = 50 * np.sin(2 * np.pi * 20 * t)       # 20 Hz
-            noise = np.random.normal(0, 30)              # Random noise
+            theta = 120 * np.sin(2 * np.pi * 4 * t)       # 4 Hz - Theta waves
+            alpha = 180 * np.sin(2 * np.pi * 8 * t + np.random.uniform(0, 2*np.pi))  # 8 Hz - Alpha waves
+            beta = 80 * np.sin(2 * np.pi * 15 * t)        # 15 Hz - Beta waves
+            noise = np.random.normal(0, 50)               # Random noise
+            random_spike = np.random.randint(-30, 31)     # Random spikes
             
             # Combine signals and convert to ADC range
-            signal = theta + alpha + beta + noise
+            signal = theta + alpha + beta + noise + random_spike
             raw_value = int(np.clip(signal + self.base_value, 0, 1023))
         
         # Convert to voltage
-        voltage = raw_value * (5.0 / 1023.0)
+        voltage = raw_value * (3.3 / 1023.0)  # 3.3V reference for AD8232
+        
+        # Simulate signal quality
+        signal_quality = 1 if 300 < raw_value < 900 else 0  # Good if in healthy range
+        
+        # Simulate lead-off detection (rarely disconnected)
+        lead_off = 1 if np.random.random() < 0.05 else 0
+        
+        # Simulate min/avg/max (in real implementation, tracked by Arduino)
+        min_val = max(0, raw_value - np.random.randint(0, 100))
+        avg_val = raw_value
+        max_val = min(1023, raw_value + np.random.randint(0, 100))
         
         self.time_index += 1
         
         return {
             'timestamp_ms': int(time.time() * 1000),
             'raw_value': raw_value,
-            'voltage': voltage
+            'voltage': voltage,
+            'signal_quality': signal_quality,
+            'lead_off': lead_off,
+            'min_value': int(min_val),
+            'avg_value': int(avg_val),
+            'max_value': int(max_val)
         }
