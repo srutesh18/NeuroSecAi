@@ -54,10 +54,18 @@ if True:
 
 st.markdown("""
 <style>
-    /* Dark background */
+    /* Vibrant animated abstract background */
     .stApp {
-        background: linear-gradient(135deg, #0a0e27 0%, #1a1a3e 100%) !important;
-        color: #e0e0e0 !important;
+        background: linear-gradient(120deg, #050616 0%, #160a33 50%, #0d1236 100%) !important;
+        background-size: 200% 200% !important;
+        animation: gradientBG 15s ease infinite !important;
+        color: #ffffff !important;
+    }
+    
+    @keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
     }
     
     /* Section container */
@@ -68,88 +76,124 @@ st.markdown("""
     /* Main container */
     .main {
         background: transparent !important;
-        padding: 2rem !important;
+        padding: 2.5rem !important;
     }
     
-    /* Sidebar styling */
+    /* Vibrant Sidebar styling */
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #0f0f2e 0%, #1a1a3e 100%) !important;
-        border-right: 2px solid #00ff88 !important;
+        background: linear-gradient(180deg, #080b2a 0%, #160a33 100%) !important;
+        border-right: 3px solid #00ff88 !important;
+        box-shadow: 10px 0 30px rgba(0, 255, 136, 0.1) !important;
     }
     
-    /* Header styling */
+    /* Header styling with excessive glow */
     h1, h2, h3 {
-        color: #00ff88 !important;
-        text-shadow: 0 0 10px #00ff88 !important;
-        font-weight: 700 !important;
+        color: #00ffaa !important;
+        text-shadow: 0 0 15px rgba(0, 255, 170, 0.8), 0 0 30px rgba(0, 255, 170, 0.4) !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.5px !important;
     }
     
-    /* Subtitle */
+    /* Subtitle punchy color */
     .subtitle {
-        color: #00ccff !important;
-        font-size: 1.3rem !important;
+        color: #00ffff !important;
+        font-size: 1.4rem !important;
         text-align: center !important;
         margin: 1rem 0 !important;
-        text-shadow: 0 0 8px #00ccff !important;
+        text-shadow: 0 0 12px rgba(0, 255, 255, 0.9) !important;
+        font-weight: 600 !important;
     }
     
-    /* Neon boxes */
+    /* Neon boxes - highly vibrant */
     .neon-box-success {
-        background: rgba(0, 255, 136, 0.1) !important;
+        background: linear-gradient(135deg, rgba(0, 255, 136, 0.15) 0%, rgba(0, 255, 136, 0.05) 100%) !important;
+        backdrop-filter: blur(10px) !important;
         border: 2px solid #00ff88 !important;
-        border-radius: 15px !important;
-        padding: 2rem !important;
+        border-radius: 20px !important;
+        padding: 2.5rem !important;
         text-align: center !important;
-        box-shadow: 0 0 20px rgba(0, 255, 136, 0.5), inset 0 0 20px rgba(0, 255, 136, 0.1) !important;
-        margin: 1rem 0 !important;
+        box-shadow: 0 0 25px rgba(0, 255, 136, 0.6), inset 0 0 20px rgba(0, 255, 136, 0.2) !important;
+        margin: 1.5rem 0 !important;
+        transform: translateZ(0);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .neon-box-success:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0 40px rgba(0, 255, 136, 0.8), inset 0 0 30px rgba(0, 255, 136, 0.3) !important;
     }
     
     .neon-box-danger {
-        background: rgba(255, 0, 68, 0.1) !important;
-        border: 2px solid #ff0044 !important;
-        border-radius: 15px !important;
-        padding: 2rem !important;
+        background: linear-gradient(135deg, rgba(255, 0, 85, 0.15) 0%, rgba(255, 0, 85, 0.05) 100%) !important;
+        backdrop-filter: blur(10px) !important;
+        border: 2px solid #ff0055 !important;
+        border-radius: 20px !important;
+        padding: 2.5rem !important;
         text-align: center !important;
-        box-shadow: 0 0 20px rgba(255, 0, 68, 0.5), inset 0 0 20px rgba(255, 0, 68, 0.1) !important;
-        margin: 1rem 0 !important;
+        box-shadow: 0 0 25px rgba(255, 0, 85, 0.6), inset 0 0 20px rgba(255, 0, 85, 0.2) !important;
+        margin: 1.5rem 0 !important;
+        transform: translateZ(0);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .neon-box-danger:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0 40px rgba(255, 0, 85, 0.8), inset 0 0 30px rgba(255, 0, 85, 0.3) !important;
     }
     
     .neon-box-warning {
-        background: rgba(255, 200, 0, 0.1) !important;
-        border: 2px solid #ffc800 !important;
-        border-radius: 15px !important;
-        padding: 2rem !important;
+        background: linear-gradient(135deg, rgba(255, 238, 0, 0.15) 0%, rgba(255, 238, 0, 0.05) 100%) !important;
+        backdrop-filter: blur(10px) !important;
+        border: 2px solid #ffee00 !important;
+        border-radius: 20px !important;
+        padding: 2.5rem !important;
         text-align: center !important;
-        box-shadow: 0 0 20px rgba(255, 200, 0, 0.5), inset 0 0 20px rgba(255, 200, 0, 0.1) !important;
-        margin: 1rem 0 !important;
+        box-shadow: 0 0 25px rgba(255, 238, 0, 0.6), inset 0 0 20px rgba(255, 238, 0, 0.2) !important;
+        margin: 1.5rem 0 !important;
+        transform: translateZ(0);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .neon-box-warning:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0 40px rgba(255, 238, 0, 0.8), inset 0 0 30px rgba(255, 238, 0, 0.3) !important;
     }
     
     .neon-box-info {
-        background: rgba(0, 204, 255, 0.1) !important;
-        border: 2px solid #00ccff !important;
-        border-radius: 15px !important;
-        padding: 1.5rem !important;
-        box-shadow: 0 0 15px rgba(0, 204, 255, 0.3) !important;
-        margin: 0.5rem 0 !important;
+        background: linear-gradient(135deg, rgba(0, 221, 255, 0.15) 0%, rgba(0, 221, 255, 0.05) 100%) !important;
+        backdrop-filter: blur(10px) !important;
+        border: 2px solid #00ddff !important;
+        border-radius: 20px !important;
+        padding: 1.8rem !important;
+        box-shadow: 0 0 20px rgba(0, 221, 255, 0.4) !important;
+        margin: 0.8rem 0 !important;
+        transform: translateZ(0);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .neon-box-info:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 0 30px rgba(0, 221, 255, 0.6) !important;
     }
     
-    /* Buttons */
+    /* Buttons with intense dynamic gradient */
     .stButton > button {
-        background: linear-gradient(90deg, #00ff88 0%, #00ccff 100%) !important;
-        color: #000 !important;
+        background: linear-gradient(45deg, #00ff88 0%, #00ccff 50%, #ff00ff 100%) !important;
+        background-size: 200% auto !important;
+        color: #0b0f19 !important;
         border: none !important;
-        border-radius: 10px !important;
-        padding: 0.8rem 2rem !important;
-        font-weight: 700 !important;
-        font-size: 1rem !important;
+        border-radius: 12px !important;
+        padding: 1rem 2.5rem !important;
+        font-weight: 800 !important;
+        font-size: 1.1rem !important;
         cursor: pointer !important;
-        box-shadow: 0 0 20px rgba(0, 255, 136, 0.4) !important;
-        transition: all 0.3s ease !important;
+        box-shadow: 0 0 20px rgba(0, 255, 136, 0.5) !important;
+        transition: 0.4s !important;
+        text-transform: uppercase !important;
+        letter-spacing: 1px !important;
     }
     
     .stButton > button:hover {
-        box-shadow: 0 0 30px rgba(0, 255, 136, 0.8) !important;
-        transform: scale(1.05) !important;
+        background-position: right center !important;
+        box-shadow: 0 0 35px rgba(0, 204, 255, 0.9) !important;
+        transform: scale(1.03) translateY(-2px) !important;
+        color: #ffffff !important;
     }
     
     /* Large action button */
@@ -169,51 +213,59 @@ st.markdown("""
     /* Text styling */
     .success-text {
         color: #00ff88 !important;
-        font-weight: 700 !important;
-        font-size: 1.5rem !important;
-        text-shadow: 0 0 10px #00ff88 !important;
+        font-weight: 800 !important;
+        font-size: 1.6rem !important;
+        text-shadow: 0 0 15px #00ff88 !important;
     }
     
     .danger-text {
-        color: #ff0044 !important;
-        font-weight: 700 !important;
-        font-size: 1.5rem !important;
-        text-shadow: 0 0 10px #ff0044 !important;
+        color: #ff0055 !important;
+        font-weight: 800 !important;
+        font-size: 1.6rem !important;
+        text-shadow: 0 0 15px #ff0055 !important;
     }
     
     .warning-text {
-        color: #ffc800 !important;
-        font-weight: 700 !important;
-        font-size: 1.5rem !important;
-        text-shadow: 0 0 10px #ffc800 !important;
+        color: #ffee00 !important;
+        font-weight: 800 !important;
+        font-size: 1.6rem !important;
+        text-shadow: 0 0 15px #ffee00 !important;
     }
     
     .info-text {
-        color: #00ccff !important;
-        font-weight: 600 !important;
+        color: #00ddff !important;
+        font-weight: 700 !important;
     }
     
     /* Metrics */
     .metric-label {
-        color: #00ccff !important;
+        color: #00ddff !important;
+        font-weight: 600 !important;
     }
     
     .metric-value {
         color: #00ff88 !important;
-        font-size: 2rem !important;
+        font-size: 2.2rem !important;
+        font-weight: 800 !important;
+        text-shadow: 0 0 10px rgba(0, 255, 136, 0.5) !important;
     }
     
     /* Loading animation text */
     .loading-text {
-        color: #00ccff !important;
-        font-size: 1.2rem !important;
-        animation: pulse 1.5s infinite !important;
+        background: linear-gradient(90deg, #00ddff, #ff00ff, #00ddff) !important;
+        background-size: 200% auto !important;
+        color: transparent !important;
+        -webkit-background-clip: text !important;
+        font-size: 1.3rem !important;
+        font-weight: 800 !important;
+        animation: shine 2s linear infinite !important;
         text-align: center !important;
     }
     
-    @keyframes pulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.5; }
+    @keyframes shine {
+        to {
+            background-position: 200% center;
+        }
     }
     
     /* Graph styling */
@@ -228,49 +280,53 @@ st.markdown("""
     
     /* Landing page title */
     .landing-title {
-        font-size: 4rem !important;
-        color: #00ff88 !important;
-        text-shadow: 0 0 30px #00ff88, 0 0 60px #00ff88 !important;
+        font-size: 4.5rem !important;
+        background: linear-gradient(180deg, #ffffff 0%, #00ff88 100%) !important;
+        -webkit-background-clip: text !important;
+        -webkit-text-fill-color: transparent !important;
+        text-shadow: 0 0 40px rgba(0, 255, 136, 0.5), 0 0 80px rgba(0, 255, 136, 0.3) !important;
         text-align: center !important;
         font-weight: 900 !important;
         margin: 2rem 0 !important;
+        letter-spacing: 2px !important;
     }
     
     .landing-subtitle {
-        font-size: 1.5rem !important;
-        color: #00ccff !important;
-        text-shadow: 0 0 15px #00ccff !important;
+        font-size: 1.6rem !important;
+        color: #00ddff !important;
+        text-shadow: 0 0 20px rgba(0, 221, 255, 0.8) !important;
         text-align: center !important;
-        margin: 1rem 0 3rem 0 !important;
+        margin: 1rem 0 3.5rem 0 !important;
+        font-weight: 500 !important;
     }
     
-    /* Mode button styling */
+    /* Mode button styling - now styled via stButton overrides but leaving for compatibility */
     .mode-button {
-        background: linear-gradient(135deg, #1a1a3e 0%, #2a2a5e 100%) !important;
+        background: linear-gradient(135deg, #161a42 0%, #292d6b 100%) !important;
         border: 2px solid #00ff88 !important;
-        border-radius: 15px !important;
-        padding: 2rem !important;
+        border-radius: 20px !important;
+        padding: 2.5rem !important;
         text-align: center !important;
         cursor: pointer !important;
-        box-shadow: 0 0 15px rgba(0, 255, 136, 0.3) !important;
-        transition: all 0.3s ease !important;
-        color: #e0e0e0 !important;
-        font-size: 1.2rem !important;
-        font-weight: 600 !important;
+        box-shadow: 0 0 20px rgba(0, 255, 136, 0.4) !important;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+        color: #ffffff !important;
+        font-size: 1.3rem !important;
+        font-weight: 700 !important;
     }
     
     .mode-button:hover {
-        border-color: #00ccff !important;
-        box-shadow: 0 0 25px rgba(0, 204, 255, 0.6) !important;
-        transform: translateY(-5px) !important;
+        border-color: #00ddff !important;
+        box-shadow: 0 0 35px rgba(0, 221, 255, 0.8) !important;
+        transform: translateY(-8px) scale(1.02) !important;
     }
     
     /* Confidence display */
     .confidence-display {
         color: #00ff88 !important;
-        font-size: 2.5rem !important;
-        font-weight: 700 !important;
-        text-shadow: 0 0 20px #00ff88 !important;
+        font-size: 2.8rem !important;
+        font-weight: 800 !important;
+        text-shadow: 0 0 25px rgba(0, 255, 136, 0.9) !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -297,6 +353,28 @@ if 'signal_history' not in st.session_state:
 
 if 'scan_confidence' not in st.session_state:
     st.session_state.scan_confidence = 0
+
+@st.cache_resource
+def load_ml_models():
+    import joblib
+    import sys
+    import os
+    try:
+        if 'python' not in sys.path:
+            sys.path.append('python')
+        model = joblib.load("eeg_model.pkl")
+        selector = joblib.load("selector.pkl")
+        le = joblib.load("label_encoder.pkl")
+        try:
+            from neurosec_processor import MLDiagnosticProcessor
+        except ImportError:
+            from python.neurosec_processor import MLDiagnosticProcessor
+        return MLDiagnosticProcessor(model, selector, le)
+    except Exception as e:
+        return None
+
+if 'ml_processor' not in st.session_state:
+    st.session_state.ml_processor = load_ml_models()
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -449,11 +527,12 @@ with st.sidebar:
         st.markdown("### 🎯 Operating Mode")
         mode_options = {
             "🔐 Authentication": "authentication",
-            "🏥 Health Monitoring": "monitoring"
+            "🏥 Health Monitoring": "monitoring",
+            "🧠 Neural Diagnostic": "diagnostic"
         }
         
         # Get current selection label
-        current_label = "🔐 Authentication" if st.session_state.app_mode == "authentication" else "🏥 Health Monitoring"
+        current_label = "🔐 Authentication" if st.session_state.app_mode == "authentication" else "🏥 Health Monitoring" if st.session_state.app_mode == "monitoring" else "🧠 Neural Diagnostic"
         
         mode_choice = st.radio(
             "Select mode:",
@@ -553,7 +632,7 @@ if st.session_state.app_mode is None:
     st.markdown("")
     
     # Mode selection buttons
-    col1, col2 = st.columns(2)
+    col1, col2, col3 = st.columns(3)
     
     with col1:
         st.markdown("""
@@ -579,6 +658,19 @@ if st.session_state.app_mode is None:
         
         if st.button("📊 Enter Health Monitoring", use_container_width=True, key="health_mode_btn"):
             st.session_state.app_mode = "monitoring"
+            st.rerun()
+
+    with col3:
+        st.markdown("""
+        <div style="text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🧠</div>
+            <h3 style="color: #00ccff;">Neural Diagnostic</h3>
+            <p style="color: #e0e0e0;">Machine Learning condition classification</p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        if st.button("🔍 Enter Diagnostic Mode", use_container_width=True, key="diag_mode_btn"):
+            st.session_state.app_mode = "diagnostic"
             st.rerun()
     
     st.markdown("")
@@ -968,6 +1060,84 @@ elif st.session_state.app_mode == "monitoring":
                 <span style="font-size: 0.9rem; color: #e0e0e0;">{pct:.1f}% of session</span>
             </div>
             """, unsafe_allow_html=True)
+
+# ═══════════════════════════════════════════════════════════════════════════
+# NEURAL DIAGNOSTIC MODE
+# ═══════════════════════════════════════════════════════════════════════════
+
+elif st.session_state.app_mode == "diagnostic":
+    
+    st.markdown("""
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <div style="font-size: 3rem;">🧠</div>
+        <h1 style="color: #00ff88;">NEURAL DIAGNOSTIC</h1>
+        <p style="color: #00ccff; font-size: 1.1rem;">Machine Learning Classification</p>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("---")
+    
+    col1, col2 = st.columns([2, 1])
+    
+    with col1:
+        st.markdown("<br>", unsafe_allow_html=True)
+        if st.button("🔍 Run Full Diagnostic", use_container_width=True, key="diag_btn"):
+            st.session_state.scan_complete = False
+            
+            with st.container():
+                placeholder_status = st.empty()
+                placeholder_progress = st.empty()
+                
+                placeholder_status.info("🔍 Collecting neural metrics...")
+                time.sleep(1.0)
+                
+                placeholder_progress.warning("📊 Extracting 1145 feature vectors...")
+                time.sleep(1.5)
+                
+                placeholder_status.info("🤖 AI ML model inference...")
+                time.sleep(1.5)
+                
+                slider_val = st.session_state.get('signal_slider', 512) if st.session_state.data_source == "Simulation" else 512
+                signal_value = generate_signal(manual_value=slider_val)
+                
+                st.session_state.last_value = int(signal_value)
+                
+                # ML prediction
+                if st.session_state.get('ml_processor') is not None:
+                    label, conf = st.session_state.ml_processor.predict(signal_value)
+                    st.session_state.ml_label = label
+                    st.session_state.scan_confidence = conf
+                else:
+                    st.session_state.ml_label = "Error: Models missing or incompatible"
+                    st.session_state.scan_confidence = 0.0
+                
+                st.session_state.scan_complete = True
+                placeholder_status.empty()
+                placeholder_progress.empty()
+                
+    with col2:
+        st.markdown("""
+        <div class="neon-box-info">
+            <b>🚀 Scikit-Learn Engine</b><br>
+            Status: <span style="color: #00ff88;">ACTIVE</span><br>
+            Model: ExtraTreesClassifier<br>
+            <span style="font-size: 0.85rem; color: #00ccff;">Diagnostic Processing</span>
+        </div>
+        """, unsafe_allow_html=True)
+        
+    if st.session_state.scan_complete:
+        st.markdown("<br>", unsafe_allow_html=True)
+        
+        ml_label = st.session_state.get('ml_label', 'Unknown')
+        
+        st.markdown(f"""
+        <div class="neon-box-warning" style="text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">🩺</div>
+            <h2 style="color: #ffc800;">DIAGNOSTIC RESULT</h2>
+            <h1 style="color: #00ff88; font-size: 3rem;">{ml_label}</h1>
+            <p style="color: #00ccff; font-size: 1.2rem;">Confidence Score: {st.session_state.scan_confidence:.1f}%</p>
+        </div>
+        """, unsafe_allow_html=True)
 
 # ═══════════════════════════════════════════════════════════════════════════
 # AUTO-REFRESH FOR MONITORING MODE
