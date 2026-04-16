@@ -354,7 +354,6 @@ if 'signal_history' not in st.session_state:
 if 'scan_confidence' not in st.session_state:
     st.session_state.scan_confidence = 0
 
-<<<<<<< HEAD
 @st.cache_resource
 def load_ml_models():
     import joblib
@@ -376,7 +375,7 @@ def load_ml_models():
 
 if 'ml_processor' not in st.session_state:
     st.session_state.ml_processor = load_ml_models()
-=======
+
 if 'signal_quality' not in st.session_state:
     st.session_state.signal_quality = 1
 
@@ -391,7 +390,6 @@ if 'avg_value' not in st.session_state:
 
 if 'max_value' not in st.session_state:
     st.session_state.max_value = 1023
->>>>>>> 0d3a5ab246e86c72d4d450431227eef937d800bc
 
 
 # ═══════════════════════════════════════════════════════════════════════════
