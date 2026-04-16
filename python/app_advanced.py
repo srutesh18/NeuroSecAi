@@ -298,6 +298,24 @@ if 'signal_history' not in st.session_state:
 if 'scan_confidence' not in st.session_state:
     st.session_state.scan_confidence = 0
 
+if 'signal_quality' not in st.session_state:
+    st.session_state.signal_quality = 1
+
+if 'lead_off' not in st.session_state:
+    st.session_state.lead_off = 0
+
+if 'bpm' not in st.session_state:
+    st.session_state.bpm = 0
+
+if 'min_value' not in st.session_state:
+    st.session_state.min_value = 0
+
+if 'avg_value' not in st.session_state:
+    st.session_state.avg_value = 512
+
+if 'max_value' not in st.session_state:
+    st.session_state.max_value = 1023
+
 
 # ═══════════════════════════════════════════════════════════════════════════
 # UTILITY FUNCTIONS
@@ -370,22 +388,56 @@ def classify_disease(value):
         }
 
 def generate_signal(manual_value=None):
-    """Generate signal data with continuous variation"""
+    """Generate signal data with continuous variation and metrics"""
     if manual_value is not None:
         # Add small random variation to manual value (±5%) for realism
         variation = np.random.randint(-50, 51)
-        return int(np.clip(manual_value + variation, 0, 1023))
+        raw_value = int(np.clip(manual_value + variation, 0, 1023))
+    else:
+        # Synthetic signal with high variability
+        t = len(st.session_state.signal_history) / 50.0  # Faster oscillation
+        theta = 120 * np.sin(2 * np.pi * 4 * t)  # Increased amplitude
+        alpha = 180 * np.sin(2 * np.pi * 8 * t + np.random.uniform(0, 2*np.pi))  # Random phase
+        beta = 80 * np.sin(2 * np.pi * 15 * t)  # Increased amplitude
+        noise = np.random.normal(0, 50)  # Increased noise for variation
+        random_spike = np.random.randint(-30, 31)  # Random spikes
+        
+        raw_value = int(np.clip(theta + alpha + beta + noise + random_spike + 512, 0, 1023))
     
-    # Synthetic signal with high variability
-    t = len(st.session_state.signal_history) / 50.0  # Faster oscillation
-    theta = 120 * np.sin(2 * np.pi * 4 * t)  # Increased amplitude
-    alpha = 180 * np.sin(2 * np.pi * 8 * t + np.random.uniform(0, 2*np.pi))  # Random phase
-    beta = 80 * np.sin(2 * np.pi * 15 * t)  # Increased amplitude
-    noise = np.random.normal(0, 50)  # Increased noise for variation
-    random_spike = np.random.randint(-30, 31)  # Random spikes
+    # Calculate signal quality (good if value in healthy range 300-900)
+    signal_quality = 1 if 300 <= raw_value <= 900 else 0
     
-    signal = theta + alpha + beta + noise + random_spike
-    return int(np.clip(signal + 512, 0, 1023))
+    # Simulate lead-off detection (rarely disconnected, 5% chance)
+    lead_off = 1 if np.random.random() < 0.05 else 0
+    
+    # Estimate BPM based on signal (realistic range 60-100 when signal > 600)
+    if raw_value > 600 and not lead_off:
+        bpm = max(60, min(100, 60 + (raw_value - 600) / 10.0 + np.random.randint(-5, 5)))
+    else:
+        bpm = 0
+    
+    # Calculate min/max/avg from history (simplified)
+    if st.session_state.signal_history:
+        values = list(st.session_state.signal_history)
+        min_value = min(values)
+        max_value = max(values)
+        avg_value = int(np.mean(values))
+    else:
+        min_value = raw_value
+        max_value = raw_value
+        avg_value = raw_value
+    
+    return {
+        'timestamp_ms': int(datetime.now().timestamp() * 1000),
+        'raw_value': raw_value,
+        'voltage': raw_value * 0.1,  # Convert to voltage
+        'signal_quality': signal_quality,
+        'lead_off': lead_off,
+        'bpm': bpm,
+        'min_value': min_value,
+        'avg_value': avg_value,
+        'max_value': max_value
+    }
 
 def create_signal_chart(history):
     """Create interactive signal graph"""
@@ -671,9 +723,18 @@ elif st.session_state.app_mode == "authentication":
                 
                 # Use slider value if available, otherwise generate new signal
                 if slider_val is not None and slider_val != 512:
-                    signal_value = generate_signal(manual_value=slider_val)
+                    signal_data = generate_signal(manual_value=slider_val)
                 else:
-                    signal_value = generate_signal()
+                    signal_data = generate_signal()
+                
+                # Extract raw value and metrics
+                signal_value = signal_data['raw_value']
+                st.session_state.signal_quality = signal_data.get('signal_quality', 1)
+                st.session_state.lead_off = signal_data.get('lead_off', 0)
+                st.session_state.bpm = signal_data.get('bpm', 0)
+                st.session_state.min_value = signal_data.get('min_value', 0)
+                st.session_state.avg_value = signal_data.get('avg_value', signal_value)
+                st.session_state.max_value = signal_data.get('max_value', 1023)
                 
                 st.session_state.last_value = int(signal_value)
                 st.session_state.signal_history.append(st.session_state.last_value)
@@ -812,7 +873,17 @@ elif st.session_state.app_mode == "monitoring":
             slider_val = 512
     
     # Generate new signal - always updates with variation
-    new_signal = generate_signal(manual_value=slider_val)
+    signal_data = generate_signal(manual_value=slider_val)
+    
+    # Extract raw value and metrics from signal data
+    new_signal = signal_data['raw_value']
+    st.session_state.signal_quality = signal_data.get('signal_quality', 1)
+    st.session_state.lead_off = signal_data.get('lead_off', 0)
+    st.session_state.bpm = signal_data.get('bpm', 0)
+    st.session_state.min_value = signal_data.get('min_value', 0)
+    st.session_state.avg_value = signal_data.get('avg_value', new_signal)
+    st.session_state.max_value = signal_data.get('max_value', 1023)
+    
     st.session_state.signal_history.append(new_signal)
     st.session_state.last_value = new_signal
     
@@ -864,6 +935,75 @@ elif st.session_state.app_mode == "monitoring":
         <p style="color: #e0e0e0; font-size: 0.95rem; margin: 0;">{disease_info['insight']}</p>
     </div>
     """, unsafe_allow_html=True)
+    
+    st.markdown("")
+    
+    # Signal Quality & Advanced Metrics Section
+    st.markdown("---")
+    st.markdown("<h3 style='text-align: center; color: #00ccff;'>📊 Signal Quality & Analytics</h3>", unsafe_allow_html=True)
+    st.markdown("")
+    
+    # Quality metrics in columns
+    q1, q2, q3, q4 = st.columns(4)
+    
+    with q1:
+        quality_status = "✅ Good" if st.session_state.get('signal_quality', 1) else "❌ Poor"
+        quality_color = "#00ff88" if st.session_state.get('signal_quality', 1) else "#ff0044"
+        st.markdown(f"""
+        <div class="neon-box-info" style="text-align: center;">
+            <b>Signal Quality</b><br>
+            <span style="font-size: 1.4rem; color: {quality_color};">{quality_status}</span>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    with q2:
+        lead_off_status = "🟢 Connected" if not st.session_state.get('lead_off', 0) else "🔴 Disconnected"
+        lead_off_color = "#00ff88" if not st.session_state.get('lead_off', 0) else "#ff0044"
+        st.markdown(f"""
+        <div class="neon-box-info" style="text-align: center;">
+            <b>Electrode Status</b><br>
+            <span style="font-size: 1.2rem; color: {lead_off_color};">{lead_off_status}</span>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    with q3:
+        current_bpm = st.session_state.get('bpm', 0)
+        bpm_color = "#00ff88" if 60 <= current_bpm <= 100 else "#ffc800" if current_bpm > 100 else "#e0e0e0"
+        st.markdown(f"""
+        <div class="neon-box-info" style="text-align: center;">
+            <b>Heart Rate</b><br>
+            <span style="font-size: 1.6rem; color: {bpm_color};">{"💗" if current_bpm > 0 else "—"}</span><br>
+            <span style="font-size: 1rem; color: #00ccff;">{int(current_bpm)} BPM</span>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    with q4:
+        st.markdown(f"""
+        <div class="neon-box-info" style="text-align: center;">
+            <b>Sampling Info</b><br>
+            <span style="font-size: 1.2rem; color: #00ccff;">~100 Hz</span><br>
+            <span style="font-size: 0.85rem; color: #e0e0e0;">Filtered</span>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    st.markdown("")
+    
+    # Statistics display
+    st.markdown("<h4 style='color: #00ccff;'>📈 Real-time Statistics</h4>", unsafe_allow_html=True)
+    
+    stat_col1, stat_col2, stat_col3 = st.columns(3)
+    
+    with stat_col1:
+        min_val = st.session_state.get('min_value', 0)
+        st.metric("Minimum Value", f"{min_val}/1023", delta=None, label_visibility="visible")
+    
+    with stat_col2:
+        avg_val = st.session_state.get('avg_value', new_signal)
+        st.metric("Average Value", f"{avg_val}/1023", delta=None, label_visibility="visible")
+    
+    with stat_col3:
+        max_val = st.session_state.get('max_value', 1023)
+        st.metric("Maximum Value", f"{max_val}/1023", delta=None, label_visibility="visible")
     
     st.markdown("")
     
